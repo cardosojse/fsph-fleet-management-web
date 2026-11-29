@@ -1,5 +1,4 @@
 import { Box, Button, Chip, Container, Paper, Stack, Typography } from '@mui/material';
-
 import { Link } from 'react-router-dom';
 
 const foundations = [
@@ -47,6 +46,14 @@ export function HomePage() {
                 <Chip key={foundation} label={foundation} variant="outlined" />
               ))}
             </Stack>
+            <Button
+              component={Link}
+              to="/importacao"
+              variant="contained"
+              sx={{ alignSelf: 'flex-start' }}
+            >
+              Importar frota
+            </Button>
           </Stack>
         </Paper>
       </Container>
