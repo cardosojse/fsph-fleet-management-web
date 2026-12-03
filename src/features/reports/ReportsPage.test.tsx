@@ -25,7 +25,8 @@ describe('Relatórios', () => {
     for (const name of ['Gerar PDF', 'Gerar Excel', 'Imprimir']) {
       expect(screen.getByRole('button', { name })).toBeDisabled();
     }
-    expect(screen.queryByLabelText('Relatório individual')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Relatório individual')).toHaveValue('fuelings');
+    expect(screen.getByRole('button', { name: 'Consultar abastecimentos' })).toBeEnabled();
   });
 
   it('permite selecionar indicadores observados e atualiza a prévia', async () => {
@@ -33,7 +34,7 @@ describe('Relatórios', () => {
     renderPage();
     await user.selectOptions(await screen.findByLabelText('Tipo'), 'individual');
     const select = screen.getByLabelText('Relatório individual');
-    expect(within(select).getAllByRole('option')).toHaveLength(2);
+    expect(within(select).getAllByRole('option')).toHaveLength(7);
     expect(screen.getByText('Relatório individual', { selector: 'label' })).toHaveAttribute(
       'data-shrink',
       'true',

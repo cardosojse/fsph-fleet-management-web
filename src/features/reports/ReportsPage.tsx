@@ -1,3 +1,5 @@
+import { useSession } from '@/features/auth/useSession';
+import { initialReportFilters } from './reports.access';
 import { useState, useSyncExternalStore } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { Alert, Box, Breadcrumbs, Button, Link, Paper, Stack, Typography } from '@mui/material';
@@ -43,13 +45,10 @@ type Result = { token: string | null } & (
 
 export function ReportsPage() {
   const sessionToken = useSyncExternalStore(authToken.subscribe, authToken.get, () => null);
-  const [filters, setFilters] = useState<Filters>({
-    module: 'fleet',
-    kind: 'general',
-    indicator: '',
-    startDate: '',
-    endDate: '',
-  });
+  const session = useSession();
+  const [filters, setFilters] = useState<Filters>(() =>
+    initialReportFilters(session.data?.permissions ?? []),
+  );
   const [result, setResult] = useState<Result>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -98,7 +97,11 @@ export function ReportsPage() {
               token,
             }
           : svoIndicator
-            ? { indicator: svoIndicator, report: await querySvoFleet(svoIndicator), token }
+            ? {
+                indicator: svoIndicator,
+                report: await querySvoFleet(svoIndicator, filters.module),
+                token,
+              }
             : {
                 indicator: 'fuelings',
                 report: await queryFuelings({
@@ -128,7 +131,7 @@ export function ReportsPage() {
       const snapshot = svoReport ?? operation;
       if (general) await downloadSvoFleet('general', general.snapshotId, format);
       else if (snapshot && svoIndicator)
-        await downloadSvoFleet(svoIndicator, snapshot.snapshotId, format);
+        await downloadSvoFleet(svoIndicator, snapshot.snapshotId, format, filters.module);
       else if (report)
         await downloadFuelings(
           { startDate: report.filters.startDate, endDate: report.filters.endDate },
@@ -251,10 +254,14 @@ export function ReportsPage() {
             <SvoGeneralPreview report={general} />
           ) : generalSelected ? (
             <Alert severity="info" variant="outlined" className="reports-screen-only">
-              Consulte o relatório geral para visualizar os oito painéis.
+              Consulte o relatório geral para visualizar os painéis disponíveis.
             </Alert>
           ) : operation ? (
-            <SvoOperationPreview report={operation} indicator={svoIndicator} />
+            <SvoOperationPreview
+              module={filters.module}
+              report={operation}
+              indicator={svoIndicator}
+            />
           ) : (
             <ReportPreview filters={filters} report={report} svoReport={svoReport} stale={stale} />
           )}

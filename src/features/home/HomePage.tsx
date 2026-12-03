@@ -1,14 +1,7 @@
-import { Box, Button, Chip, Container, Paper, Stack, Typography } from '@mui/material';
+import { Box, Button, Container, Paper, Stack, Typography } from '@mui/material';
 import { Link } from 'react-router-dom';
 
-const foundations = [
-  'React + TypeScript',
-  'Vite',
-  'TanStack Query',
-  'OpenAPI',
-  'Vitest',
-  'Playwright',
-];
+import { managementLinks } from '@/shared/navigation';
 
 export function HomePage() {
   return (
@@ -30,8 +23,7 @@ export function HomePage() {
               Gestão de Frotas
             </Typography>
             <Typography color="text.secondary" sx={{ fontSize: '1.125rem', maxWidth: '62ch' }}>
-              Infraestrutura do frontend pronta. As próximas entregas podem evoluir por domínio sem
-              acoplar regras de negócio aos componentes compartilhados.
+              Acesse os cadastros e as operações da Gestão de Frotas.
             </Typography>
             <Button
               component={Link}
@@ -39,11 +31,13 @@ export function HomePage() {
               variant="outlined"
               sx={{ alignSelf: 'flex-start' }}
             >
-              Relat?rios
+              Relatórios
             </Button>
-            <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }} useFlexGap>
-              {foundations.map((foundation) => (
-                <Chip key={foundation} label={foundation} variant="outlined" />
+            <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 1 }}>
+              {managementLinks.map(([path, label]) => (
+                <Button key={path} component={Link} to={path} variant="outlined">
+                  {label}
+                </Button>
               ))}
             </Stack>
             <Button

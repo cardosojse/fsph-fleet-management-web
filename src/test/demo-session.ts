@@ -8,6 +8,7 @@ const permissions = [
   'TRIP_REQUESTS_READ',
   'VEHICLES_READ',
   'TRIPS_READ',
+  'DRIVERS_READ',
   'MAINTENANCES_READ',
   'SECTORS_READ',
 ];

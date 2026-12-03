@@ -5,7 +5,7 @@ import { AppProviders } from '@/app/providers/AppProviders';
 import { routes } from '@/app/router';
 
 describe('App', () => {
-  it('renderiza a página inicial da infraestrutura', async () => {
+  it('renderiza a página inicial de gestão', async () => {
     const router = createMemoryRouter(routes, { initialEntries: ['/'] });
 
     render(
@@ -15,6 +15,6 @@ describe('App', () => {
     );
 
     expect(await screen.findByRole('heading', { name: /gestão de frotas/i })).toBeInTheDocument();
-    expect(screen.getByText(/infraestrutura do frontend pronta/i)).toBeInTheDocument();
+    expect(screen.getByText(/acesse os cadastros/i)).toBeInTheDocument();
   });
 });
