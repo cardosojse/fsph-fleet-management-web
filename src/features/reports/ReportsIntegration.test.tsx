@@ -20,7 +20,15 @@ beforeEach(() => {
           name: 'Admin',
           email: 'reports@example.test',
           role: 'ADMIN',
-          permissions: ['FUELINGS_READ', 'TRIP_REQUESTS_READ', 'TRIPS_READ', 'SECTORS_READ', 'VEHICLES_READ', 'DRIVERS_READ', 'MAINTENANCES_READ'],
+          permissions: [
+            'FUELINGS_READ',
+            'TRIP_REQUESTS_READ',
+            'TRIPS_READ',
+            'SECTORS_READ',
+            'VEHICLES_READ',
+            'DRIVERS_READ',
+            'MAINTENANCES_READ',
+          ],
           sectorId: null,
         }),
       );
