@@ -1,3 +1,4 @@
+import { canReadGeneral, canReadReport } from '../reports.access';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { readResponse } from '@/features/auth/api';
@@ -29,10 +30,14 @@ export function ReportFilters({
   const errors = validateReportFilters(value);
   const startDateError = touched.startDate || submitted ? errors.startDate : undefined;
   const endDateError = touched.endDate || submitted ? errors.endDate : undefined;
-  const indicators = getIndicators(value.module);
-  const indicator = getSvoIndicator(value);
   const { data: user } = useSession();
-  const ongoing = indicator === 'ongoing-trips' || isSvoGeneral(value);
+  const indicators = getIndicators(value.module).filter((i) =>
+    canReadReport(i.id, user?.permissions ?? []),
+  );
+  const indicator = getSvoIndicator(value);
+  const ongoing =
+    indicator === 'ongoing-trips' ||
+    (isSvoGeneral(value) && !user?.permissions.includes('SVO_REQUESTS_READ'));
   const sectors = useQuery({
     queryKey: ['reports', 'sectors', user?.id, user?.sectorId],
     queryFn: async ({ signal }) =>
@@ -67,7 +72,12 @@ export function ReportFilters({
           value={value.module}
           slotProps={{ select: { native: true } }}
           onChange={(event) =>
-            onChange({ ...value, module: event.target.value as Filters['module'], indicator: '' })
+            onChange({
+              ...value,
+              module: event.target.value as Filters['module'],
+              kind: event.target.value === 'fleet' ? 'individual' : value.kind,
+              indicator: '',
+            })
           }
         >
           <option value="fleet">Gestão de Frotas</option>
@@ -83,7 +93,12 @@ export function ReportFilters({
             onChange({ ...value, kind: event.target.value as Filters['kind'], indicator: '' })
           }
         >
-          <option value="general">Geral</option>
+          <option
+            value="general"
+            disabled={value.module === 'fleet' || !canReadGeneral(user?.permissions ?? [])}
+          >
+            Geral
+          </option>
           <option value="individual">Individual</option>
         </TextField>
       </Stack>
@@ -115,7 +130,7 @@ export function ReportFilters({
           ))}
         </TextField>
       )}
-      {isSvoGeneral(value) && (
+      {isSvoGeneral(value) && ongoing && (
         <Typography variant="subtitle2">Filtros de viagens em andamento</Typography>
       )}
       {ongoing && (

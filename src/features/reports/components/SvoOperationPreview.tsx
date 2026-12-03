@@ -31,9 +31,11 @@ function displayCell(indicator: SvoIndicator | undefined, column: number, value:
 export function SvoOperationPreview({
   report,
   indicator,
+  module = 'svo',
 }: {
   report: SvoOperationReport;
   indicator?: SvoIndicator;
+  module?: 'fleet' | 'svo';
 }) {
   return (
     <Paper
@@ -46,7 +48,7 @@ export function SvoOperationPreview({
       <Stack spacing={2}>
         <ReportDocumentHeader
           title={report.title}
-          module="svo"
+          module={module}
           kind="individual"
           reference={report.referenceLabel}
         />

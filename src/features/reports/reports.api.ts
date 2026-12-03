@@ -70,7 +70,9 @@ async function request(path: string, query: Record<string, string>, format?: Exp
     const messages: Record<number, string> = {
       401: 'Sessão inválida ou expirada. Autentique-se novamente.',
       403: 'Você não possui permissão para este relatório.',
-      404: 'Relatório ou recurso indisponível nesta versão do backend.',
+      404: format
+        ? 'Consulta expirada ou indisponível. Consulte novamente o relatório.'
+        : 'Relatório ou recurso indisponível nesta versão do backend.',
       400:
         path === 'svo/general' && format
           ? 'Não foi possível gerar o arquivo.'
@@ -149,8 +151,11 @@ const svoSchema = z.object({
 
 export type SvoFleetReport = z.infer<typeof svoSchema>;
 
-export async function querySvoFleet(indicator: SvoIndicator): Promise<SvoFleetReport> {
-  const response = await request('svo/' + indicator, {});
+export async function querySvoFleet(
+  indicator: SvoIndicator,
+  module: 'fleet' | 'svo' = 'svo',
+): Promise<SvoFleetReport> {
+  const response = await request(module + '/' + indicator, {});
   const result = svoSchema.safeParse(await response.json().catch(() => null));
   if (!result.success) throw new ReportApiError('Dados incompatíveis com o relatório SVO.');
   return result.data;
@@ -190,9 +195,11 @@ const svoGeneralSchema = z
           })
           .refine(({ columns, rows }) => rows.every((row) => row.length === columns.length)),
       )
-      .length(8),
+      .min(1),
   })
-  .refine(({ sections }) => new Set(sections.map(({ indicator }) => indicator)).size === 8);
+  .refine(
+    ({ sections }) => new Set(sections.map(({ indicator }) => indicator)).size === sections.length,
+  );
 
 export type SvoGeneralReport = z.infer<typeof svoGeneralSchema>;
 
@@ -212,7 +219,7 @@ export async function querySvoGeneral(filters: ReportFilters) {
 
 export async function querySvoOperation(indicator: SvoOperationIndicator, filters: ReportFilters) {
   const query = indicator === 'ongoing-trips' ? tripQuery(filters) : {};
-  const response = await request('svo/' + indicator, query);
+  const response = await request(filters.module + '/' + indicator, query);
   const result = svoOperationSchema.safeParse(await response.json().catch(() => null));
   if (!result.success) throw new ReportApiError('Dados incompatíveis com o relatório SVO.');
   return result.data;
@@ -222,6 +229,11 @@ export async function downloadSvoFleet(
   indicator: SvoIndicator | 'general',
   snapshotId: string,
   format: ExportFormat,
+  module: 'fleet' | 'svo' = 'svo',
 ) {
-  await saveReport(await request('svo/' + indicator, { snapshotId }, format), indicator, format);
+  await saveReport(
+    await request(module + '/' + indicator, { snapshotId }, format),
+    indicator,
+    format,
+  );
 }

@@ -25,13 +25,13 @@ export function ReportsRoute() {
     permissions.includes('TRIPS_READ');
   const allowed =
     fleet ||
-    ['TRIP_REQUESTS_READ', 'FUELINGS_READ', 'MAINTENANCES_READ'].some((permission) =>
-      permissions.includes(permission),
+    ['SVO_REQUESTS_READ', 'TRIP_REQUESTS_READ', 'FUELINGS_READ', 'MAINTENANCES_READ'].some(
+      (permission) => permissions.includes(permission),
     );
   if (!allowed)
     return (
       <Box role="alert" sx={{ p: 3 }}>
-        Seu perfil n?o tem acesso a Relat?rios.
+        Seu perfil não tem acesso a Relatórios.
       </Box>
     );
 
@@ -50,7 +50,7 @@ export function ReportsRoute() {
       <AppBar className="app-layout-chrome" position="static" color="default" elevation={0}>
         <Toolbar sx={{ gap: 2 }}>
           <Button component={Link} to="/">
-            In?cio
+            Início
           </Button>
           <Box sx={{ flex: 1 }}>{session.data.name}</Box>
           <Button onClick={() => void logout()}>Sair</Button>

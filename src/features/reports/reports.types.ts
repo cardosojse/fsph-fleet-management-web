@@ -17,7 +17,14 @@ export const moduleLabels: Record<ReportModule, string> = {
 };
 
 // Existing consultation kept during the dashboard integration.
-const fleetIndicators = [{ id: 'fuelings', label: 'Abastecimentos' }] as const;
+const fleetIndicators = [
+  { id: 'fuelings', label: 'Abastecimentos' },
+  { id: 'availability', label: 'Disponibilidade da frota' },
+  { id: 'fleet-status', label: 'Frota por status' },
+  { id: 'vehicle-consumption', label: 'Consumo por veículo' },
+  { id: 'recent-fuelings', label: 'Abastecimentos recentes' },
+  { id: 'maintenance-alerts', label: 'Alertas de manutenção' },
+] as const;
 
 export const tripPeriods = {
   today: 'Hoje',
@@ -50,7 +57,9 @@ export function isSvoGeneral(filters: ReportFilters) {
 }
 
 export function getSvoIndicator(filters: ReportFilters): SvoIndicator | undefined {
-  if (filters.module !== 'svo' || filters.kind !== 'individual') return;
+  if (filters.kind !== 'individual' || filters.indicator === 'fuelings') return;
+  if (filters.module === 'fleet' && !fleetIndicators.some((i) => i.id === filters.indicator))
+    return;
   return svoIndicators.find(({ id }) => id === filters.indicator)?.id;
 }
 
